@@ -414,3 +414,19 @@ if it contradicts `printshare/api.py` the server wins; otherwise the simplest id
 - **Not verified:** no device/simulator run - how the pictures look, whether the widget's memory limit holds with them,
   whether the camera button works on a locked phone, whether the NSE may reach a LAN address (local network permission)
   are open. The camera button needs a server-reached printer (own server or bridge).
+
+## Camera in full screen with zoom (2026-12-02, own feature, app 0.9.21)
+- Camera screen (`CameraView`, still a sheet): tapping the picture or the button at the top left opens
+  `CameraFullscreenView` (`fullScreenCover`, `CameraFullscreen.swift`): black, edge to edge, pinch zoom up to 8×,
+  double-tap = 3× at the tapped spot (again = back), drag while zoomed, a single tap shows/hides title and buttons
+  (status bar hidden with them). `ZoomableImage` wraps a `UIScrollView` (`ZoomScrollView`): picture fitted and centred
+  with content insets; a new frame of the same size keeps zoom and position, another size or screen size fits again.
+- One feed (`CameraFeed`, `@Observable`) shared by both views: the sheet's task is off while full screen is open
+  (`fullscreen` in its task id), so live MJPEG / stills are not loaded twice; the last picture stays during the handover.
+  Full screen at home loads stills in full resolution (no `w`), away 1280 px every 3 s.
+- Landscape: Info.plist allows portrait + landscape on the iPhone, `AppDelegate.supportedInterfaceOrientationsFor`
+  answers `OrientationLock.mask` (portrait, all-but-upside-down while full screen is open). The rotate button forces
+  landscape / portrait with `requestGeometryUpdate` (works with the rotation lock on) until it is pressed again.
+  `#rotate=…` cameras arrive turned by the server (`stream: false` for them), so nothing to do in the app.
+- Not in the Expo app before this; Android/web got the same in the server repo (see its CHANGELOG).
+- **Not verified:** no device/simulator run (rotation, gestures, status bar); unit tests cover the fit/centre/zoom logic.

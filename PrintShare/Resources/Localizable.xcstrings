@@ -1249,6 +1249,38 @@
         }
       }
     },
+    "cameraExitFullscreen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vollbild beenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exit full screen"
+          }
+        }
+      }
+    },
+    "cameraFullscreen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vollbild"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full screen"
+          }
+        }
+      }
+    },
     "cameraLive": {
       "localizations": {
         "de": {
@@ -1297,6 +1329,22 @@
         }
       }
     },
+    "cameraRotate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bild drehen (Hoch-/Querformat)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate (portrait / landscape)"
+          }
+        }
+      }
+    },
     "cameraStill": {
       "localizations": {
         "de": {
@@ -1309,6 +1357,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Still"
+          }
+        }
+      }
+    },
+    "cameraZoomHint": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit zwei Fingern zoomen, doppelt tippen für Nahansicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinch to zoom, double-tap for a close-up"
           }
         }
       }

@@ -95,6 +95,12 @@ EXTRA = {
     "cameraDenied": ("Der Kamerazugriff ist ausgeschaltet. Du kannst ihn in den Einstellungen erlauben.",
                      "Camera access is turned off. You can allow it in Settings."),
     "shareOpen": ("In PocketPrint3D öffnen", "Open in PocketPrint3D"),
+    # camera in full screen with zoom (app 0.9.21)
+    "cameraFullscreen": ("Vollbild", "Full screen"),
+    "cameraExitFullscreen": ("Vollbild beenden", "Exit full screen"),
+    "cameraRotate": ("Bild drehen (Hoch-/Querformat)", "Rotate (portrait / landscape)"),
+    "cameraZoomHint": ("Mit zwei Fingern zoomen, doppelt tippen für Nahansicht",
+                       "Pinch to zoom, double-tap for a close-up"),
     "serverVersionLabel": ("Server-Version", "Server version"),
     "shareGcode": ("G-Code teilen", "Share G-code"),
     "model3dUnsupported": ("Für {ext}-Dateien gibt es keine 3D-Ansicht. Drucken kannst du sie trotzdem.",

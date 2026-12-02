@@ -4,6 +4,12 @@ Jeder Abschnitt `## X.Y.Z` wird beim Tag `vX.Y.Z` automatisch als „Was testen�
 (`.github/workflows/testflight.yml`). Text auf Deutsch, höchstens 4000 Zeichen. Fehlt der Abschnitt, stehen dort
 die Commit-Titel seit dem letzten Tag.
 
+## 0.9.21
+
+- Kamerabild im Vollbild: auf der Kameraseite das Bild (oder den Knopf oben links) antippen. Mit zwei Fingern zoomen, doppelt tippen für eine Nahansicht an der Stelle (nochmal doppelt tippen = zurück), gezoomt mit einem Finger verschieben. Einmal tippen blendet Titel und Knöpfe aus
+- Im Vollbild darf sich das Bild ins Querformat drehen; der Drehknopf schaltet auch bei gesperrter Ausrichtung zwischen Hoch- und Querformat um. Gedreht montierte Kameras (`#rotate=90`) bleiben richtig herum
+- Bitte testen: Live und Einzelbilder im Vollbild, Pinch und Doppeltipp, Handy drehen (mit und ohne Ausrichtungssperre), Vollbild schließen – die App muss wieder im Hochformat sein. Unterwegs: lädt das Bild weiter (alle 3 s)?
+
 ## 0.9.20
 
 - Live-Aktivität mit mehr Infos (Server ab 0.54.0): Düsen-, Bett- und (wenn vorhanden) Kammertemperatur, „Heizt auf“ vor der ersten Schicht, und Aktualisierung bei jeder sichtbaren Änderung (höchstens einmal pro Minute)
