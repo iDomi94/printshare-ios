@@ -143,13 +143,19 @@ enum ActivityImages {
     /// Written when the job has no preview (started at the printer): don't try again.
     static func noPreviewURL(_ job: String) -> URL? { folder(job)?.appendingPathComponent("none") }
 
+    /// Written after all layer pictures were rendered and checked (0.9.22). Pictures of 0.9.20/0.9.21 have no marker:
+    /// they could be black (rendered while the app was in the background) and are rendered again.
+    static func doneURL(_ job: String) -> URL? { folder(job)?.appendingPathComponent("frames-ok") }
+
     static func hasFrames(_ job: String) -> Bool {
-        guard let u = frameURL(job, frames) else { return false }
+        guard let u = doneURL(job) else { return false }
         return FileManager.default.fileExists(atPath: u.path)
     }
 
-    /// The layer picture closest below `frame` (frames may be missing for very short prints).
+    /// The layer picture closest below `frame` (frames may be missing for very short prints). Nil until the
+    /// pictures are complete and checked.
     static func frameFile(_ job: String, _ frame: Int) -> URL? {
+        guard hasFrames(job) else { return nil }
         var n = min(max(frame, 0), frames)
         while n >= 0 {
             if let u = frameURL(job, n), FileManager.default.fileExists(atPath: u.path) { return u }

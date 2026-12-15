@@ -52,6 +52,9 @@ final class LiveActivityPicturesTests: XCTestCase {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         for n in [0, 4, 12] { try Data([1]).write(to: XCTUnwrap(ActivityImages.frameURL(job, n))) }
+        let probe = PrintActivityAttributes.ContentState(s: "printing", p: 30, l: 30, lt: 100)
+        XCTAssertNil(ActivityImages.pick(job: job, state: probe, mode: .preview), "not checked yet (no marker)")
+        try Data().write(to: XCTUnwrap(ActivityImages.doneURL(job)))
         let state = PrintActivityAttributes.ContentState(s: "printing", p: 30, l: 30, lt: 100)  // frame 7
         XCTAssertEqual(ActivityImages.pick(job: job, state: state, mode: .preview), .frame(try XCTUnwrap(ActivityImages.frameURL(job, 4))))
         XCTAssertNil(ActivityImages.pick(job: job, state: state, mode: .none))
@@ -93,5 +96,30 @@ final class LiveActivityPicturesTests: XCTestCase {
         let prefs = try JSONDecoder().decode(PushPrefs.self, from: Data(#"{"done": true, "snapshots": true}"#.utf8))
         XCTAssertTrue(prefs.snapshots)
         XCTAssertFalse(try JSONDecoder().decode(PushPrefs.self, from: Data("{}".utf8)).snapshots, "off by default")
+    }
+
+    // MARK: 0.9.22 - black pictures
+
+    private func picture(_ fill: (CGContext) -> Void) -> CGImage {
+        let ctx = CGContext(data: nil, width: 228, height: 228, bitsPerComponent: 8, bytesPerRow: 0,
+                            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        fill(ctx)
+        return ctx.makeImage()!
+    }
+
+    func testBlackOrEmptyPicturesAreRejected() {
+        let grey = CGColor(red: 0.16, green: 0.16, blue: 0.16, alpha: 1)
+        let black = picture { $0.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1)); $0.fill(CGRect(x: 0, y: 0, width: 228, height: 228)) }
+        XCTAssertFalse(ActivityPictures.looksRendered(black, needsModel: false), "GPU refused in the background")
+        let clear = picture { $0.clear(CGRect(x: 0, y: 0, width: 228, height: 228)) }
+        XCTAssertFalse(ActivityPictures.looksRendered(clear, needsModel: false), "transparent")
+        let empty = picture { $0.setFillColor(grey); $0.fill(CGRect(x: 0, y: 0, width: 228, height: 228)) }
+        XCTAssertTrue(ActivityPictures.looksRendered(empty, needsModel: false), "nothing printed yet is fine")
+        XCTAssertFalse(ActivityPictures.looksRendered(empty, needsModel: true), "the full print must show the model")
+        let model = picture {
+            $0.setFillColor(grey); $0.fill(CGRect(x: 0, y: 0, width: 228, height: 228))
+            $0.setFillColor(CGColor(red: 1, green: 0.54, blue: 0.24, alpha: 1)); $0.fill(CGRect(x: 70, y: 60, width: 90, height: 110))
+        }
+        XCTAssertTrue(ActivityPictures.looksRendered(model, needsModel: true))
     }
 }

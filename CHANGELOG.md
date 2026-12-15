@@ -4,6 +4,12 @@ Jeder Abschnitt `## X.Y.Z` wird beim Tag `vX.Y.Z` automatisch als „Was testen�
 (`.github/workflows/testflight.yml`). Text auf Deutsch, höchstens 4000 Zeichen. Fehlt der Abschnitt, stehen dort
 die Commit-Titel seit dem letzten Tag.
 
+## 0.9.22
+
+- Live-Aktivität: Das Modellbild (Druck bis zur aktuellen Schicht) war schwarz, bis man das Kamerabild lud. Die Bilder wurden erstellt, während die App im Hintergrund war (z. B. Handy direkt nach „Drucken“ gesperrt) – dort darf iOS nicht rendern und liefert schwarze Bilder. Jetzt entstehen sie nur im Vordergrund, werden geprüft und sonst beim nächsten Öffnen der App neu gemacht. Alte schwarze Bilder werden automatisch ersetzt
+- Vor dem ersten Layer ist das ganze Modell jetzt deutlicher als Umriss zu sehen
+- Bitte testen: Druck aus der App starten, Handy sofort sperren – zeigt die Live-Aktivität nach dem nächsten Öffnen der App das Modell? Druck aus der App starten und die App offen lassen, bis das Modell auf dem Druckertab erscheint, dann sperren. Druck am Drucker/in Orca starten (Live-Aktivität per Push): Bild erscheint nach dem Öffnen der App
+
 ## 0.9.21
 
 - Kamerabild im Vollbild: auf der Kameraseite das Bild (oder den Knopf oben links) antippen. Mit zwei Fingern zoomen, doppelt tippen für eine Nahansicht an der Stelle (nochmal doppelt tippen = zurück), gezoomt mit einem Finger verschieben. Einmal tippen blendet Titel und Knöpfe aus
