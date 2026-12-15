@@ -155,12 +155,15 @@ final class PlateScene {
     private let content = SCNNode()
     private var layerNodes: [SCNNode] = []
     private var upTo = Int.max
+    /// Opacity of the layers still to be printed (`ghost`); brighter in the small pictures of the Live Activity.
+    private let ghostOpacity: CGFloat
 
     var layerCount: Int { layerNodes.count }
 
     /// `thumbnail`: for the pictures of the Live Activity and the printer list (0.9.20) - dark background, no bed,
     /// the camera a little closer.
     init(_ mesh: PlateMesh, thumbnail: Bool = false) {
+        ghostOpacity = thumbnail ? 0.3 : 0.13
         scene.background.contents = thumbnail ? UIColor(white: 0.16, alpha: 1) : UIColor(Theme.input)
         let center = mesh.center
         content.position = SCNVector3(-center.x, -center.y, -center.z)
@@ -235,7 +238,7 @@ final class PlateScene {
             let above = i > index
             let hidden = above && !ghost
             if node.isHidden != hidden { node.isHidden = hidden }
-            let opacity: CGFloat = above ? 0.13 : 1
+            let opacity: CGFloat = above ? ghostOpacity : 1
             if node.opacity != opacity { node.opacity = opacity }
         }
     }

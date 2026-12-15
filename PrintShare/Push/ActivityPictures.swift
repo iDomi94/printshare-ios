@@ -21,6 +21,9 @@ enum ActivityPictures {
     @discardableResult
     static func prepare(job: String, api: APIClient) async -> Bool {
         if ActivityImages.hasFrames(job) { return true }
+        // iOS refuses GPU work from the background: SceneKit then hands back black pictures (0.9.20/0.9.21 saved them
+        // and never tried again). Render only in the foreground; `appBecameActive` tries again.
+        guard canRender else { return false }
         guard let folder = ActivityImages.folder(job), let none = ActivityImages.noPreviewURL(job),
               !FileManager.default.fileExists(atPath: none.path), !inFlight.contains(job) else { return false }
         inFlight.insert(job)
@@ -63,21 +66,55 @@ enum ActivityPictures {
         Int((Double(n) * Double(layers) / Double(ActivityImages.frames)).rounded(.up)) - 1
     }
 
+    /// The GPU may only be used while the app is in the foreground.
+    private static var canRender: Bool { UIApplication.shared.applicationState == .active }
+
     private static func render(_ mesh: PlateMesh, job: String) async -> Bool {
+        guard canRender, let done = ActivityImages.doneURL(job) else { return false }
+        try? FileManager.default.removeItem(at: done)
         let plate = PlateScene(mesh, thumbnail: true)
         let renderer = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
         renderer.scene = plate.scene
         renderer.pointOfView = plate.camera
         let count = mesh.layers.count
-        // the last picture is written last: `hasFrames` looks for it
+        // the full print last: it must show the model, not only the background
         for n in 0...ActivityImages.frames {
-            guard let url = ActivityImages.frameURL(job, n) else { return false }
+            // locked or switched away while rendering: stop, the pictures are made again in the foreground
+            guard canRender, let url = ActivityImages.frameURL(job, n) else { return false }
             plate.show(upTo: upTo(frame: n, layers: count), ghost: true)
             let image = renderer.snapshot(atTime: 0, with: size, antialiasingMode: .multisampling4X)
-            guard let png = image.pngData(), (try? png.write(to: url, options: .atomic)) != nil else { return false }
+            guard let cg = image.cgImage, looksRendered(cg, needsModel: n == ActivityImages.frames),
+                  let png = image.pngData(), (try? png.write(to: url, options: .atomic)) != nil else { return false }
             await Task.yield()
         }
-        return true
+        return FileManager.default.createFile(atPath: done.path, contents: Data())
+    }
+
+    /// A real picture has the scene's grey background in its four corners - opaque, the same colour, not black (a
+    /// picture the GPU refused is black or transparent) - and, with `needsModel`, some pixels that differ from it.
+    nonisolated static func looksRendered(_ image: CGImage, needsModel: Bool) -> Bool {
+        let side = 32
+        var px = [UInt8](repeating: 0, count: side * side * 4)
+        let drawn = px.withUnsafeMutableBytes { buf -> Bool in
+            guard let ctx = CGContext(data: buf.baseAddress, width: side, height: side, bitsPerComponent: 8,
+                                      bytesPerRow: side * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            ctx.interpolationQuality = .low
+            ctx.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+            return true
+        }
+        guard drawn else { return false }
+        let bg = (Int(px[0]), Int(px[1]), Int(px[2]))
+        guard px[3] > 240, bg.0 + bg.1 + bg.2 > 30 else { return false }
+        func isBackground(_ i: Int) -> Bool {
+            let o = i * 4
+            return px[o + 3] > 240 && abs(Int(px[o]) - bg.0) <= 8 && abs(Int(px[o + 1]) - bg.1) <= 8
+                && abs(Int(px[o + 2]) - bg.2) <= 8
+        }
+        let corners = [0, side - 1, side * (side - 1), side * side - 1]
+        guard corners.allSatisfy(isBackground) else { return false }
+        guard needsModel else { return true }
+        return (0..<side * side).filter { !isBackground($0) }.count >= 4
     }
 
     // MARK: camera

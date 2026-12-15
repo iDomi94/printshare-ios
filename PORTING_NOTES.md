@@ -430,3 +430,19 @@ if it contradicts `printshare/api.py` the server wins; otherwise the simplest id
   `#rotate=…` cameras arrive turned by the server (`stream: false` for them), so nothing to do in the app.
 - Not in the Expo app before this; Android/web got the same in the server repo (see its CHANGELOG).
 - **Not verified:** no device/simulator run (rotation, gestures, status bar); unit tests cover the fit/centre/zoom logic.
+
+## Black layer picture in the Live Activity (2026-12-15, bug fix, app 0.9.22)
+- Dominique: the Live Activity's picture stayed black until the camera button loaded a camera picture. Cause (by code
+  reading, not seen on a device): iOS refuses GPU work from apps in the background, and `SCNRenderer.snapshot` then
+  hands back a black picture. 0.9.20/0.9.21 rendered whenever an activity appeared - also with the app launched in the
+  background by push-to-start, or after the phone was locked right after "Drucken" while the preview was still loading -
+  saved the black pictures and never tried again (`hasFrames` only looked for the last file).
+- Now: `ActivityPictures` renders only while `applicationState == .active` (checked before the download and before each
+  picture; else it stops and `appBecameActive` tries again), checks each picture (`looksRendered`: four opaque, equal,
+  non-black corners = the scene background; the full print must also show pixels that differ from it) and writes the
+  marker `frames-ok` last. `hasFrames` / `frameFile` need the marker, so older (possibly black) pictures are rendered
+  again and the widget shows no picture rather than a black one while none are ready.
+- The rest of the model (ghost) is 30 % instead of 13 % in the pictures, so "nothing printed yet" (heating, first
+  layers) shows the model's outline instead of an almost empty dark square.
+- Limit: a print started elsewhere (push-to-start) gets its model picture only once the app was opened; the camera
+  button works in the background as before.
