@@ -156,6 +156,7 @@ struct PrintersView: View {
                     WatchInfo(printer: p.id, watch: w, busy: acting, onMute: { Task { await mute(p) } },
                               onPause: { Task { await run(p, "pause") } })
                 }
+                if kind == .paused, let reason = s?.pauseReason { PauseInfo(reason: reason) }
                 if busy {
                     HStack(spacing: 10) {
                         if kind == .paused {

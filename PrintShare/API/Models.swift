@@ -446,6 +446,84 @@ enum PrinterKind: String, Codable, Sendable {
     var isBusy: Bool { self == .active || self == .paused }
 }
 
+/// Why a print is paused (server 0.55.0, Klipper/COSMOS). `lane` = id of the slot concerned.
+struct PauseReason: Codable, Sendable, Equatable {
+    /// tangle | cover | runout | error; nil or unknown values are possible.
+    var code: String?
+    /// The printer's own message (English).
+    var text: String?
+    var lane: String?
+    var material: String?
+
+    enum CodingKeys: String, CodingKey { case code, text, lane, material }
+
+    init(code: String?, text: String? = nil, lane: String? = nil, material: String? = nil) {
+        self.code = code; self.text = text; self.lane = lane; self.material = material
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        code = c.lenient(String.self, .code)
+        text = c.lenient(String.self, .text).flatMap { $0.isEmpty ? nil : $0 }
+        lane = c.lenient(String.self, .lane)
+        material = c.lenient(String.self, .material)
+    }
+
+    func title(_ t: L10n) -> String {
+        switch code {
+        case "tangle": return t(.pauseTangle)
+        case "cover": return t(.pauseCover)
+        case "runout": return t(.pauseRunout)
+        case "error": return t(.pauseError)
+        default: return t(.pauseUnknown)
+        }
+    }
+
+    /// What to do; for other reasons the printer's own message.
+    func hint(_ t: L10n) -> String? {
+        switch code {
+        case "tangle": return t(.pauseTangleHint)
+        case "cover": return t(.pauseCoverHint)
+        case "runout": return t(.pauseRunoutHint)
+        default: return text
+        }
+    }
+
+    /// "Slot 2 · PLA", nil without a slot.
+    var slot: String? {
+        guard let lane, !lane.isEmpty else { return nil }
+        let number = String(lane.reversed().prefix { $0.isASCII && $0.isNumber }.reversed())
+        return [number.isEmpty ? lane : "Slot \(number)", material].compactMap { $0 }.joined(separator: " · ")
+    }
+}
+
+/// One pause of a print (`pauses` of a job, server 0.55.0).
+struct JobPause: Codable, Sendable, Equatable {
+    /// Unix seconds; `until` nil = still paused.
+    var at: Double
+    var until: Double?
+    var layer: Int?
+    var reason: PauseReason
+
+    enum CodingKeys: String, CodingKey { case at, until, layer }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        at = try c.decode(Double.self, forKey: .at)
+        until = c.lenient(Double.self, .until)
+        layer = c.lenient(Int.self, .layer)
+        reason = try PauseReason(from: decoder)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(at, forKey: .at)
+        try c.encodeIfPresent(until, forKey: .until)
+        try c.encodeIfPresent(layer, forKey: .layer)
+        try reason.encode(to: encoder)
+    }
+}
+
 struct PrinterStatus: Codable, Sendable, Equatable {
     var state: String?
     var kind: PrinterKind
@@ -471,10 +549,13 @@ struct PrinterStatus: Codable, Sendable, Equatable {
     var spoolman: SpoolmanLink?
     /// Own servers with AI failure detection set up (server 0.23.0); nil = not set up.
     var watch: WatchState?
+    /// Klipper/COSMOS (server 0.55.0): why the print is paused; nil = not paused or unknown.
+    var pauseReason: PauseReason?
 
     enum CodingKeys: String, CodingKey {
         case state, kind, file, progress, layer, layers, nozzle, bed, camera, lanes, heaters, fans, lights, speed, spoolman
         case watch
+        case pauseReason = "pause_reason"
         case printDurationS = "print_duration_s"
         case timeRemainingS = "time_remaining_s"
         case nozzleTarget = "nozzle_target"
@@ -503,6 +584,7 @@ struct PrinterStatus: Codable, Sendable, Equatable {
         speed = c.lenient(Int.self, .speed) ?? c.lenient(Double.self, .speed).map { Int($0.rounded()) }
         spoolman = c.lenient(SpoolmanLink.self, .spoolman)
         watch = c.lenient(WatchState.self, .watch)
+        pauseReason = c.lenient(PauseReason.self, .pauseReason)
     }
 
     init(kind: PrinterKind, state: String? = nil, lanes: [Lane] = []) {
@@ -1308,9 +1390,11 @@ struct Job: Codable, Sendable, Equatable, Identifiable {
     var slotProblems: [SlotProblem]?
     /// Server 0.51.0: while `needsDecision` - until when the job waits.
     var decision: JobDecision?
+    /// Server 0.55.0: every pause of the print, oldest first.
+    var pauses: [JobPause] = []
 
     enum CodingKeys: String, CodingKey {
-        case id, kind, state, log, result, error, created, printer, request, timelapse, progress, decision
+        case id, kind, state, log, result, error, created, printer, request, timelapse, progress, decision, pauses
         case printerFile = "printer_file"
         case slotProblems = "slot_problems"
     }
@@ -1335,6 +1419,7 @@ struct Job: Codable, Sendable, Equatable, Identifiable {
         progress = c.lenient(Double.self, .progress)
         slotProblems = c.lenient([SlotProblem].self, .slotProblems).flatMap { $0.isEmpty ? nil : $0 }
         decision = c.lenient(JobDecision.self, .decision)
+        pauses = c.lenient([JobPause].self, .pauses) ?? []
     }
 
     init(id: String, kind: String = "prepare", state: JobState, log: [String] = [], result: JobResult? = nil,

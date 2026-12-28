@@ -186,6 +186,9 @@ enum WidgetText {
         "decision": ("Wartet auf dich – App öffnen", "Waiting for you – open the app"),
         "printing": ("Druckt", "Printing"),
         "paused": ("Pausiert", "Paused"),
+        "paused.tangle": ("Filament verheddert", "Filament tangled"),
+        "paused.cover": ("Frontabdeckung ab", "Front cover off"),
+        "paused.runout": ("Filament leer", "Out of filament"),
         "done": ("Fertig", "Finished"),
         "cancelled": ("Abgebrochen", "Cancelled"),
         "error": ("Druckerfehler", "Printer error"),
@@ -207,7 +210,10 @@ enum WidgetText {
         return s
     }
 
-    static func status(_ s: PrintActivityAttributes.ContentState) -> String { t(s.heating ? "heating" : s.s) }
+    static func status(_ s: PrintActivityAttributes.ContentState) -> String {
+        if s.s == "paused", let r = s.r, texts["paused.\(r)"] != nil { return t("paused.\(r)") }
+        return t(s.heating ? "heating" : s.s)
+    }
 
     static func temperatures(_ s: PrintActivityAttributes.ContentState) -> String {
         func one(_ key: String, _ actual: Int?, _ target: Int?) -> String? {

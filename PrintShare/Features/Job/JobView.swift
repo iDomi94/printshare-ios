@@ -285,6 +285,7 @@ struct JobView: View {
                 }
                 .padding(.bottom, 12)
             }
+            PauseList(pauses: job.pauses)
             PSSection(title: t(.details)) {
                 PSRow(label: t(.printer), value: printerName)
                 PSDivider()
@@ -343,6 +344,7 @@ struct JobView: View {
                 Text(t(.reviewTitle)).font(.largeTitle.bold()).foregroundStyle(Theme.text).padding(.bottom, 4)
             }
             Text(name).font(.subheadline).foregroundStyle(Theme.sub).lineLimit(2).padding(.bottom, 16)
+            if done { PauseList(pauses: job.pauses) }
 
             if !actionError.isEmpty { PSBanner(kind: .error, text: actionError) }
             if waking || (job.state == .sending && wakeNeeded) { PSBanner(kind: .info, text: wakeStep(t, job.log)) }
