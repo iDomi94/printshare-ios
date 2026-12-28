@@ -4,6 +4,12 @@ Jeder Abschnitt `## X.Y.Z` wird beim Tag `vX.Y.Z` automatisch als „Was testen�
 (`.github/workflows/testflight.yml`). Text auf Deutsch, höchstens 4000 Zeichen. Fehlt der Abschnitt, stehen dort
 die Commit-Titel seit dem letzten Tag.
 
+## 0.9.23
+
+- Pausiert der Drucker von selbst, steht jetzt der Grund da (Server ab 0.55.0, Centauri mit COSMOS): „Filament verheddert“, „Frontabdeckung abgefallen“, „Filament leer“ oder die Fehlermeldung des Druckers – in der Mitteilung mit Schicht und Slot, auf der Druckerkarte über „Fortsetzen“ und in der Live-Aktivität. Von Hand pausiert: wie bisher nur „Pausiert“
+- Jeder Druck merkt sich seine Pausen mit Uhrzeit, Schicht, Grund und Slot (Aufträge → Druck antippen)
+- Bitte testen: Bei der nächsten Pause durch verheddertes Filament – stimmen Grund und Slot in Mitteilung, Druckerkarte und Live-Aktivität? Einmal von Hand pausieren: Es darf kein Grund erscheinen
+
 ## 0.9.22
 
 - Live-Aktivität: Das Modellbild (Druck bis zur aktuellen Schicht) war schwarz, bis man das Kamerabild lud. Die Bilder wurden erstellt, während die App im Hintergrund war (z. B. Handy direkt nach „Drucken“ gesperrt) – dort darf iOS nicht rendern und liefert schwarze Bilder. Jetzt entstehen sie nur im Vordergrund, werden geprüft und sonst beim nächsten Öffnen der App neu gemacht. Alte schwarze Bilder werden automatisch ersetzt

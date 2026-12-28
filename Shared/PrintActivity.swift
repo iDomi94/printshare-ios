@@ -25,11 +25,13 @@ struct PrintActivityAttributes: Codable, Hashable, Sendable {
         var tb: Int?
         var tbt: Int?
         var tc: Int?
+        /// Server 0.55.0: why it is paused - tangle | cover | runout | error.
+        var r: String?
 
         init(s: String, p: Int? = nil, end: Int? = nil, l: Int? = nil, lt: Int? = nil, h: Int? = nil,
-             tn: Int? = nil, tnt: Int? = nil, tb: Int? = nil, tbt: Int? = nil, tc: Int? = nil) {
+             tn: Int? = nil, tnt: Int? = nil, tb: Int? = nil, tbt: Int? = nil, tc: Int? = nil, r: String? = nil) {
             self.s = s; self.p = p; self.end = end; self.l = l; self.lt = lt; self.h = h
-            self.tn = tn; self.tnt = tnt; self.tb = tb; self.tbt = tbt; self.tc = tc
+            self.tn = tn; self.tnt = tnt; self.tb = tb; self.tbt = tbt; self.tc = tc; self.r = r
         }
 
         var heating: Bool { s == "printing" && (h ?? 0) != 0 }

@@ -391,6 +391,13 @@ if it contradicts `printshare/api.py` the server wins; otherwise the simplest id
   The cloud needs the APNs key (server `docs/PUSH.md`).
 - **Not verified:** nothing here has run on a device or simulator yet (no Mac in the session); CI builds it.
 
+## Server 0.55.0 - why a print paused (2026-12-28, own feature, app 0.9.23)
+
+- `status.pause_reason` (`PauseReason`) as a box above "Resume" (`PauseInfo.swift`), `pauses` of a job as a list on the job
+  screen, content state key `r` in the Live Activity. The notification text comes finished from the server.
+- Only from the server: the app's own Moonraker client (cloud account, printer on the Wi-Fi without a bridge) doesn't read
+  the reason, it shows "Pausiert" as before. Never seen with a real tangle.
+
 ## Server 0.54.0 - Live Activity with more information (2026-11-23, own feature, app 0.9.20)
 - Concept: project file `analysen/konzept-live-activity-erweitert.md` (Dominique chose: pictures rendered by the app,
   camera button + milestone pictures + tap → camera, the rest as proposed).
